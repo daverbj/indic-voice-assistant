@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+/venvs/
+/models/
+/data/
+/logs/
+/src/
+/backup/
+*.wav
+/decide/*.jsonl
