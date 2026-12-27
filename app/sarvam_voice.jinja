@@ -95,5 +95,6 @@
 {%- if add_generation_prompt -%}
     {{- '<|start_of_turn|><|assistant|>\n' }}
     {%- if route is defined and route %}{{- '<think>Next action:' }}
+    {%- elif intent is defined and intent %}{{- '<think>The user wants me to' }}
     {%- elif thought is defined %}{{- '<think>' + thought + '</think>\n' }}{% endif %}
 {%- endif -%}

@@ -8,7 +8,7 @@ voice during the call and ignores most other people nearby. A small fine-tuned m
 
 ## Install
 
-`DECIDE_REPO=<Hugging Face id of the interruption model> bin/setup.sh`, then `bin/start.sh`. It was built on Ubuntu 24.04 with a
+`bin/setup.sh`, then `bin/start.sh`. It was built on Ubuntu 24.04 with a
 96 GB NVIDIA GPU, of which it uses about 75 GB. The setup script collects the steps used on that server and has not been run
 from start to finish on a new one. Set `VOICE_HOME` to use another folder.
 
@@ -19,7 +19,7 @@ from start to finish on a new one. Set `VOICE_HOME` to use another folder.
 | stt | 18003 | Bengali: OmiKhan/bangla-asr-whisper-medium-ct2. Hindi, English, detection: Whisper large-v3 | logs/stt.log |
 | llm | 18001 | Sarvam-30B FP8 on vLLM 0.15 | logs/llm.log |
 | tts | 18002 | Maya 2 Native | logs/tts.log |
-| decide | 18004 | Laya (Hinglish turn detector), fine-tuned here: `models/decide/tuned` | logs/decide.log |
+| decide | 18004 | Laya (Hinglish turn detector), fine-tuned here: [daverbj/laya-interruption-bn-hi-en](https://huggingface.co/daverbj/laya-interruption-bn-hi-en) | logs/decide.log |
 | app | 7860 | Pipecat | logs/app.log |
 
 From the install folder: `bin/start.sh` (about 2 minutes) and `bin/stop.sh`.
@@ -35,6 +35,8 @@ Add authentication and HTTPS before exposing it to a network.
 - `voice_lock.py`: simulated calls with 40 Bengali speakers in noise; needs `data/slr53` and `data/esc50`
 - `tool_accuracy.py [--solo] [--show]`: whether the right tool is called
 - `reply_quality.py`: print sample replies to read
+- `follows_requests.py`: whether it tells a story when asked, instead of offering one
+- `offline.py`: checks the planning step, prompt template and sound filter without a GPU or models; runs anywhere
 
 ## Server-specific fixes
 - `venvs/llm015`: vLLM 0.15.0 with Sarvam's own `sarvam.py` and registry entry added.
@@ -68,6 +70,11 @@ There are no word lists. Each sound goes through three checks:
   were handled correctly.
 - Known weakness: it needs echo cancellation, which browsers provide. With its own voice fed back uncancelled, it interrupted
   itself in 5 of 6 test calls. Use headphones if that happens.
+
+**Not yet tested with the real models:** in a real call the assistant kept offering a story instead of telling it, and dropped
+many sounds as unclear. The planning step in `LocalLLMService`, the prompt and the sound limits were changed afterwards, and
+the figures above are from before that. Only `tests/offline.py` has been run since. On a GPU server, run `follows_requests.py`,
+`tool_accuracy.py` and `barge_in.py` first.
 
 ### Retraining the decision model (in `decide/`)
 

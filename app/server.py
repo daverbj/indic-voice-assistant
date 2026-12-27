@@ -48,9 +48,19 @@ SMART_TURN_LANGUAGES = {"auto", "bn", "hi", "en", "mr"}
 
 ASK_AGAIN = {"bn": "ঠিক শুনতে পাইনি, আবার বলবেন?", "hi": "ठीक से सुनाई नहीं दिया, फिर से बोलेंगे?", "en": "Sorry, I didn't catch that. Could you say it again?"}
 PROMPT = """You are {voice}, a warm and helpful voice assistant for people in India. You are an AI, and say so if asked.
-Reply in {language}, in one or two short, natural spoken sentences, with no markdown, lists, emoji or symbols.
+Reply in {language}, in natural spoken sentences, with no markdown, lists, emoji or symbols.
+
+Do what the user asks, in this very reply. Never offer to do it, ask permission, or announce it instead of doing it.
+- Question or small talk: one or two short sentences.
+- Story, poem, joke, explanation or steps: give the whole thing now, in about five to eight short sentences. If the user did not
+  choose a topic, choose one yourself. Start with its first line.
+- "Yes", "okay" or "go on" after you offered something: do it now.
+If the user repeats a request, your last reply failed them. Do not say it again; do what they asked.
+
 Write Bengali in Bengali script and Hindi in Devanagari, never in Roman letters. Common English words are fine.
-The user's words come from speech recognition and may contain mistakes. Infer the likely meaning, and ask briefly if it is unclear.
+The user's words come from speech recognition and may contain mistakes. Infer the likely meaning, and ask briefly only
+if you cannot. Words for "tell" and "listen" are often confused: someone who says "listen to a story" ("গল্প শোনো", "कहानी सुनो") wants
+you to tell one. You are the one who talks, so never say that you will listen to the user's story unless they start telling it.
 
 This call started on {date}, Indian time. Use that for questions about yesterday or tomorrow.
 You do not know the current time or any order's status. The only way to know them is to call a tool:
@@ -94,7 +104,7 @@ def make_llm(voice: str, language: str) -> LocalLLMService:
     return LocalLLMService(
         api_key="local", base_url=LLM_URL, reply_language=LANGUAGES[language],
         settings=LocalLLMService.Settings(
-            model="sarvam-30b", temperature=0.4, max_tokens=300,
+            model="sarvam-30b", temperature=0.4, max_tokens=600,
             system_instruction=system_prompt(voice, language),
         ),
     )
@@ -122,10 +132,10 @@ async def run_session(websocket: WebSocket, language: str, voice: str, http: aio
 
     asked_again = False
 
-    async def on_ignored(reason: str, ask: bool):
+    async def on_ignored(reason: str, text: str, ask: bool):
         """Tells the page what was ignored, and once in a row asks the caller to repeat unclear speech."""
         nonlocal asked_again
-        await send(type="ignored", reason=reason)
+        await send(type="ignored", reason=reason, text=text)
         if ask and not asked_again:
             asked_again = True
             await worker.queue_frame(TTSSpeakFrame(ASK_AGAIN.get(language, ASK_AGAIN["hi"])))

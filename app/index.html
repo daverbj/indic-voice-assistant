@@ -52,7 +52,7 @@ async function start(){
  sock.onopen=()=>{$('go').textContent='Stop';$('lang').disabled=$('voice').disabled=true;say('Listening. Just speak.')};
  sock.onclose=e=>{if(ws===sock)stop(e.reason?`Call ended: ${e.reason}.`:'Call ended.')};
  sock.onmessage=e=>{if(ws!==sock)return;if(typeof e.data!=='string')return play(e.data);const m=JSON.parse(e.data);
-  if(m.type==='interrupt'){flush();duck(false)}else if(m.type==='duck')duck(m.on);else if(m.type==='heard')add('lat',`Heard “${m.text}” and kept talking`);else if(m.type==='ignored')add('lat',m.reason==='voice'?'Ignored another voice':'Ignored unclear sound');else if(m.type==='user')add('m user',m.text);else if(m.type==='assistant')add('m'+(m.interrupted?' cut':''),m.text);
+  if(m.type==='interrupt'){flush();duck(false)}else if(m.type==='duck')duck(m.on);else if(m.type==='heard')add('lat',`Heard “${m.text}” and kept talking`);else if(m.type==='ignored')add('lat',(m.reason==='voice'?'Ignored another voice':'Ignored unclear sound')+`: “${m.text}”`);else if(m.type==='user')add('m user',m.text);else if(m.type==='assistant')add('m'+(m.interrupted?' cut':''),m.text);
   else if(m.type==='latency')add('lat',`Replied in ${m.total_ms} ms: `+m.parts.map(p=>`${p.label} ${p.ms}`).join(', '));else if(m.type==='error')say(m.text)}}
 $('go').onclick=()=>ws?stop('Call ended.'):start();
 </script></body></html>

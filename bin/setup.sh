@@ -34,5 +34,5 @@ get maya-research/maya2-native maya2-native
 get Systran/faster-whisper-large-v3 whisper-large-v3
 get OmiKhan/bangla-asr-whisper-medium-ct2 bangla-asr-whisper-medium-ct2
 get Wespeaker/wespeaker-voxceleb-resnet34-LM speaker/resnet34
-get "${DECIDE_REPO:?set DECIDE_REPO to the Hugging Face id of the interruption model}" decide/tuned
+get "${DECIDE_REPO:-daverbj/laya-interruption-bn-hi-en}" decide/tuned
 echo "Done. Start with bin/start.sh"
